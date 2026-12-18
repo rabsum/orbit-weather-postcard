@@ -3,17 +3,132 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>orbit-weather-postcard</title>
-  <meta name="description" content="Live ISS tracker that turns the weather beneath the station into illustrated postcards.">
+  <title>Orbital Postcard — live ISS weather from above</title>
+  <meta name="description" content="Track the International Space Station in real time and turn the weather beneath it into illustrated, collectible postcards.">
+  <meta name="theme-color" content="#070b14">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,600&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>orbit-weather-postcard</h1>
-    <p id="tagline">Live ISS tracker that turns the weather beneath the station into illustrated postcards.</p>
-    <canvas id="stage" width="640" height="400" aria-label="app canvas"></canvas>
-    <p class="hint">Starter scaffold. Implementation in progress.</p>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <a class="brand" href="./" aria-label="Orbital Postcard home">
+      <svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="markGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffb347"/>
+            <stop offset="1" stop-color="#ff6b5e"/>
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="13" fill="none" stroke="#f3e9d2" stroke-opacity=".55" stroke-width="1.4"/>
+        <ellipse cx="32" cy="32" rx="27" ry="10" transform="rotate(-28 32 32)" fill="none" stroke="url(#markGrad)" stroke-width="1.8"/>
+        <circle cx="52" cy="18" r="3.2" fill="#7fe3c4"/>
+        <path d="M24 36c4-9 12-13 20-13-3 8-9 14-17 16z" fill="#f3e9d2" fill-opacity=".9"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-eyebrow">Low Earth Orbit · 25544</span>
+        <span class="brand-title">Orbital Postcard</span>
+      </span>
+    </a>
+
+    <div class="status-cluster">
+      <span id="status" class="status" data-kind="loading" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-text">Connecting to orbit…</span>
+      </span>
+      <button id="refresh" class="btn btn-ghost" type="button">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 5.5A6.5 6.5 0 1 0 16 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16 3v4h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="globe-panel panel" aria-labelledby="globe-title">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Ground track · orthographic view</p>
+          <h2 id="globe-title">Beneath the station</h2>
+        </div>
+        <p id="iss-readout" class="mono readout">Waiting for telemetry…</p>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="globe" width="900" height="680" aria-label="Animated globe showing the ISS sub-satellite point and recent orbital trail. Live coordinates are listed below."></canvas>
+        <div class="canvas-overlay" aria-hidden="true">
+          <div class="gauge"><span>ALT</span><b id="stat-alt">—</b><small>km</small></div>
+          <div class="gauge"><span>VEL</span><b id="stat-vel">—</b><small>km/h</small></div>
+          <div class="gauge"><span>VIS</span><b id="stat-vis">—</b><small>&nbsp;</small></div>
+        </div>
+        <div class="corner corner-tl" aria-hidden="true"></div>
+        <div class="corner corner-br" aria-hidden="true"></div>
+      </div>
+
+      <div class="globe-foot">
+        <p id="globe-caption">The station circles Earth roughly every 90 minutes.</p>
+        <span class="legend"><i class="legend-dot"></i> live sub-point <i class="legend-line"></i> orbital trail</span>
+      </div>
+    </section>
+
+    <aside class="postcard-panel panel" aria-labelledby="postcard-title">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Dispatch from the ground point</p>
+          <h2 id="postcard-title">Your postcard</h2>
+        </div>
+        <p id="postcard-caption" class="mono readout">—</p>
+      </div>
+
+      <article id="postcard" class="postcard" data-state="loading" aria-live="polite">
+        <div class="skeleton skeleton-stamp"></div>
+        <div class="skeleton skeleton-line w60"></div>
+        <div class="skeleton skeleton-line w40"></div>
+        <div class="skeleton skeleton-art"></div>
+        <div class="skeleton skeleton-line w80"></div>
+        <div class="skeleton skeleton-line w50"></div>
+      </article>
+
+      <div class="postcard-actions">
+        <button id="save" class="btn btn-primary" type="button" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h9l3 3v9H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 4v5h6V4M7 16v-4h6v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          Save postcard
+        </button>
+        <button id="new-weather" class="btn" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14a3.5 3.5 0 0 1-.3-7A4.5 4.5 0 0 1 14 6.4 3.3 3.3 0 0 1 15 14z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 16.5v1M10 16.5v1M13 16.5v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          New weather
+        </button>
+      </div>
+      <p id="toast" class="toast" role="status" aria-live="polite"></p>
+    </aside>
   </main>
+
+  <section class="archive panel" aria-labelledby="archive-title">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Kept on this device</p>
+        <h2 id="archive-title">Collected postcards</h2>
+      </div>
+      <p id="archive-count" class="mono readout">0 saved</p>
+    </div>
+    <div id="archive" class="archive-grid" aria-live="polite"></div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <p class="footer-title">Orbital Postcard</p>
+      <p>A small instrument for watching weather move beneath a speeding laboratory. Built with plain HTML, CSS, Canvas and the public APIs below. No accounts, no keys, no tracking.</p>
+    </div>
+    <nav class="footer-links" aria-label="Data sources">
+      <a href="https://wheretheiss.at/w/developer" target="_blank" rel="noopener noreferrer">ISS position — Where The ISS At</a>
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Forecast — Open-Meteo</a>
+      <a href="https://restcountries.com" target="_blank" rel="noopener noreferrer">Country data — REST Countries</a>
+    </nav>
+    <p class="footer-note">Nearest country is approximated from country centroids. Weather is fetched for the sub-satellite point, including open ocean.</p>
+  </footer>
+
   <script src="app.js"></script>
 </body>
 </html>
