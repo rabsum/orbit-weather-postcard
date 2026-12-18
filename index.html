@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,600&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/tf-motion.css">
+  <link rel="stylesheet" href="assets/tf-responsive.css">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -130,5 +132,27 @@
   </footer>
 
   <script src="app.js"></script>
+
+  <div class="tf-scene" aria-hidden="true">
+    <div class="tf-scene__stage">
+      <div class="tf-globe">
+        <span class="tf-globe__ring tf-globe__ring--a"></span>
+        <span class="tf-globe__ring tf-globe__ring--b"></span>
+        <span class="tf-globe__ring tf-globe__ring--c"></span>
+        <span class="tf-globe__core"></span>
+        <span class="tf-globe__sat"></span>
+      </div>
+      <svg class="tf-scene__art" viewBox="0 0 320 120" focusable="false">
+        <path d="M0 96c40-26 70-10 104-30s62-40 104-22 70 26 112 4v72H0z" fill="currentColor" opacity=".10"/>
+        <path d="M0 108c52-18 88-4 130-20s78-22 110-8 54 14 80 2v38H0z" fill="currentColor" opacity=".16"/>
+        <g fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55" stroke-linecap="round">
+          <path d="M28 40c10-10 24-10 34 0"/><path d="M40 30c8-8 18-8 26 0"/>
+          <path d="M236 28c8-8 20-8 28 0"/><path d="M246 20c6-6 14-6 20 0"/>
+        </g>
+        <g fill="currentColor" opacity=".6"><circle cx="150" cy="24" r="1.8"/><circle cx="190" cy="40" r="1.4"/><circle cx="96" cy="22" r="1.4"/><circle cx="286" cy="46" r="1.6"/></g>
+      </svg>
+    </div>
+  </div>
+  <script src="assets/tf-motion.js" defer></script>
 </body>
 </html>
